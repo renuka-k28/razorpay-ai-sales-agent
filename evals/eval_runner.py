@@ -142,6 +142,10 @@ def run_evaluation_suite(persist: bool = True) -> dict[str, Any]:
         if hallucinated:
             hallucination_count += 1
 
+        # Clean up temporary synthetic eval lead so CRM Prospects & BI stay clean
+        with get_conn() as conn:
+            conn.execute("DELETE FROM leads WHERE lower(email) = lower(?)", (email,))
+
         results.append(
             {
                 "id": case["id"],

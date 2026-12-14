@@ -138,3 +138,7 @@ def test_autonomous_followups_bi_and_evals() -> None:
         ev = run_evaluation_suite(persist=True)
         assert ev["overall_score_pct"] >= 85.0
         assert ev["hallucination_rate_pct"] == 0.0
+
+        reset_r = client.post("/api/demo/reset")
+        assert reset_r.status_code == 200
+        assert reset_r.json()["leads_count"] == 5

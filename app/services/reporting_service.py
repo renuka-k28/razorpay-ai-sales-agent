@@ -156,17 +156,34 @@ def generate_daily_management_report() -> dict[str, Any]:
 
     f = metrics["funnel"]
     ai = metrics["ai_metrics"]
+    generated_ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    prod_bullets = (
+        "\n".join(f"  - {k}: {v} {'lead' if v == 1 else 'leads'}" for k, v in metrics["product_demand"].items())
+        or "  - None logged yet"
+    )
+    obj_bullets = (
+        "\n".join(f"  - {k}: {v}" for k, v in metrics["top_objections"].items())
+        or "  - None logged yet"
+    )
+    lost_bullets = (
+        "\n".join(f"  - {k}: {v}" for k, v in metrics["lost_sale_reasons"].items())
+        or "  - None logged yet"
+    )
     md_lines = [
         f"# Razorpay AI Sales Agent — Automated Daily Management Report ({today})",
+        f"_Generated at {generated_ts}_",
         "",
         "## 1. Executive Funnel Snapshot",
         f"- **Total Leads Ingested:** {f['total_leads']} | **Qualified:** {f['qualified_leads']} | **Converted:** {f['converted_leads']} (**{f['conversion_rate_pct']}%**)",
         f"- **Escalated to Enterprise Sales:** {f['escalated_leads']} | **Active Nurture:** {f['active_nurture']} | **Opted Out:** {f['opted_out']} | **Lost:** {f['lost']}",
         "",
         "## 2. Product Demand & Top Objections",
-        f"- **Product Demand:** {json.dumps(metrics['product_demand'])}",
-        f"- **Top Objections:** {json.dumps(metrics['top_objections'])}",
-        f"- **Lost / Non-Conversion Reasons:** {json.dumps(metrics['lost_sale_reasons'])}",
+        "- **Product Demand:**",
+        prod_bullets,
+        "- **Top Objections:**",
+        obj_bullets,
+        "- **Lost / Non-Conversion Reasons:**",
+        lost_bullets,
         "",
         "## 3. AI Performance & Unit Economics",
         f"- **Assistant Turns:** {ai['assistant_turns']} | **Autonomous Follow-ups Sent:** {ai['followups_sent']}",

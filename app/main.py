@@ -21,6 +21,7 @@ from app.db.database import (
     init_db,
     list_leads,
     new_lead_id,
+    seed_demo_data_if_empty,
     utc_now_iso,
 )
 from app.models.schemas import (
@@ -96,6 +97,24 @@ def update_config(payload: RuntimeConfigUpdate) -> dict[str, Any]:
         simulate_primary_failure=payload.simulate_primary_failure,
     )
     return health_check()
+
+
+@app.post("/api/demo/reset")
+def api_reset_demo() -> dict[str, Any]:
+    """Reset leads/messages/followups back to the clean 5 seeded demo prospects."""
+    with get_conn() as conn:
+        conn.executescript(
+            """
+            DELETE FROM followups;
+            DELETE FROM actions;
+            DELETE FROM messages;
+            DELETE FROM leads;
+            DELETE FROM daily_reports;
+            """
+        )
+    seed_demo_data_if_empty()
+    generate_daily_management_report()
+    return {"reset": True, "leads_count": len(list_leads())}
 
 
 @app.get("/api/leads")

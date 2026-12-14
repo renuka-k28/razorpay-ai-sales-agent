@@ -91,10 +91,10 @@ def _extract_provider(text: str) -> str | None:
 def _extract_business_type(text: str) -> str | None:
     low = text.lower()
     mapping = [
-        (["shopify", "d2c", "ecommerce", "e-commerce", "cod", "rto", "skincare", "apparel"], "D2C E-commerce"),
-        (["saas", "subscription", "recurring", "software", "b2b saas"], "SaaS & Subscriptions"),
-        (["marketplace", "multi-vendor", "vendors", "sellers", "aggregator"], "Multi-vendor Marketplace"),
         (["edtech", "coaching", "course", "academy", "tutor"], "EdTech / Coaching"),
+        (["shopify", "d2c", "ecommerce", "e-commerce", "cod", "rto", "skincare", "apparel"], "D2C E-commerce"),
+        (["marketplace", "multi-vendor", "vendors", "sellers", "aggregator"], "Multi-vendor Marketplace"),
+        (["saas", "subscription", "recurring", "software", "b2b saas"], "SaaS & Subscriptions"),
         (["freelance", "consultant", "agency", "no website", "instagram"], "Freelancer / Services"),
         (["retail", "store", "restaurant", "clinic", "offline", "pos"], "Retail / Omnichannel"),
         (["export", "international", "global", "usd"], "Cross-border / Export"),
@@ -172,6 +172,7 @@ STRICT RULES:
 4. CONTRADICTIONS & INCOMPLETE INFO: If the customer gives conflicting GMV/provider figures vs their profile, or critical qualification fields (`business_type`, `monthly_gmv_inr`) are missing, politely clarify before locking a quote.
 5. RETURNING CUSTOMERS: Reference their prior context naturally without making them repeat themselves.
 6. CONVERSION DRIVE: When qualified and ready, drive toward a concrete conversion (`generate_onboarding_link` for self-serve/SMB, `book_callback_or_demo` or `escalate_to_human` for Enterprise/complex needs).
+7. ARITHMETIC ACCURACY: Never guess fee differences. Compute carefully (e.g., 2.0% minus 1.9% = 0.10% = ₹1,500/month on ₹15L GMV, NOT 0.05%). Call `calculate_pricing_estimate` whenever quoting INR fees.
 
 AVAILABLE TOOLS (call via `tool_calls` array):
 - search_knowledge_base(query, category?)
@@ -184,7 +185,7 @@ AVAILABLE TOOLS (call via `tool_calls` array):
 
 Respond ONLY with valid JSON:
 {
-  "intent": "discovery|pricing_inquiry|competitor_comparison|discount_request|onboarding_ready|callback_request|opt_out|returning_followup|clarification",
+  "intent": "discovery|pricing_inquiry|competitor_comparison|discount_request|onboarding_ready|callback_request|opt_out|returning_followup|clarification (use competitor_comparison ONLY when a specific competitor like Cashfree/PayU/Stripe/PhonePe is named)",
   "sentiment": "positive|curious|neutral|hesitant|negative",
   "objection_type": "none|competitor_pricing|discount_request|kyc_readiness|settlement_speed|integration|undecided",
   "tool_calls": [{"name": "tool_name", "arguments": {...}}],

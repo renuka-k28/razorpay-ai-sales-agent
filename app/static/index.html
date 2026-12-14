@@ -85,14 +85,19 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Left: Prospects / Leads -->
         <div class="lg:col-span-3 card rounded-xl p-4">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-800">CRM Prospects</h2>
+              <h2 class="text-sm font-bold text-slate-800">CRM Prospects <span id="lead-count" class="text-xs font-normal text-slate-400"></span></h2>
               <p class="text-[11px] text-slate-500">Pick a lead to view history or chat</p>
             </div>
-            <button onclick="startNewLead()" class="text-xs px-2.5 py-1.5 rounded-lg rzp-blue rzp-blue-hover text-white font-semibold">+ New</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="resetDemoData()" class="text-[11px] px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium" title="Restore clean 5 sample leads">Reset</button>
+              <button onclick="startNewLead()" class="text-xs px-2.5 py-1.5 rounded-lg rzp-blue rzp-blue-hover text-white font-semibold">+ New</button>
+            </div>
           </div>
-          <div id="lead-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1"></div>
+          <div id="lead-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1">
+            <div class="text-xs text-slate-400 py-6 text-center">Loading prospects...</div>
+          </div>
         </div>
 
         <!-- Center: Live Chat Window -->
@@ -109,7 +114,9 @@
             </select>
           </div>
 
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-white"></div>
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-white">
+            <div class="text-center py-10 text-slate-400 text-xs">Loading conversation...</div>
+          </div>
 
           <form onsubmit="sendChat(event)" class="p-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl flex gap-2.5">
             <input id="chat-input" type="text" placeholder="Type as a customer (e.g., 'We do 15L/mo on Shopify, compare with Cashfree')..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
@@ -170,11 +177,14 @@
               <th class="py-2.5 px-3">Lead</th>
               <th class="py-2.5 px-3">Channel</th>
               <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Time (UTC)</th>
               <th class="py-2.5 px-3">Decision Rationale</th>
               <th class="py-2.5 px-3">Personalized Message</th>
             </tr>
           </thead>
-          <tbody id="fu-table-body" class="divide-y divide-slate-100"></tbody>
+          <tbody id="fu-table-body" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">Loading follow-ups...</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
@@ -202,8 +212,13 @@
       </div>
 
       <div class="card rounded-xl p-5">
-        <h3 class="text-sm font-bold text-slate-800 mb-3">Latest Automated Daily Management Report</h3>
-        <pre id="daily-report-preview" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap text-slate-800 leading-relaxed"></pre>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">Latest Automated Daily Management Report</h3>
+          <span id="daily-report-status" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div id="daily-report-preview" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-5 text-slate-800 leading-relaxed space-y-2">
+          <p class="text-slate-400">Loading daily management report...</p>
+        </div>
       </div>
     </section>
 
@@ -221,8 +236,12 @@
       </div>
 
       <div id="eval-summary" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
-      <div id="eval-table-wrap" class="card rounded-xl p-5 overflow-x-auto"></div>
-      <div id="benchmark-wrap" class="card rounded-xl p-5 overflow-x-auto"></div>
+      <div id="eval-table-wrap" class="card rounded-xl p-5 overflow-x-auto">
+        <p class="text-xs text-slate-500">No evaluation run in this session yet — click <b>Run Full Eval Suite</b> above to test all 7 accuracy, hallucination, and guardrail checks.</p>
+      </div>
+      <div id="benchmark-wrap" class="card rounded-xl p-5 overflow-x-auto">
+        <p class="text-xs text-slate-400">Measuring live RAG, lead scorer, and AI model benchmarks...</p>
+      </div>
     </section>
   </main>
 
@@ -283,10 +302,10 @@
       const h = await api('/api/health');
       const g = document.getElementById('status-gemini');
       const q = document.getElementById('status-groq');
-      g.textContent = h.gemini_configured ? 'Gemini: Live' : 'Gemini: Fallback Ready';
+      g.textContent = h.gemini_configured ? 'Gemini: Live' : 'Gemini: Local Fallback';
       g.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.gemini_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
-      q.textContent = h.groq_configured ? 'Groq: Live' : 'Groq: Fallback Ready';
-      q.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.groq_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
+      q.textContent = h.groq_configured ? 'Groq: Live' : 'Groq: Optional Key';
+      q.className = `text-xs px-3 py-1 rounded-full border font-medium ${h.groq_configured ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
       document.getElementById('toggle-fail-sim').checked = !!h.simulate_primary_failure;
     }
 
@@ -312,6 +331,7 @@
 
     async function loadLeads() {
       const leads = await api('/api/leads');
+      document.getElementById('lead-count').textContent = `(${leads.length})`;
       const wrap = document.getElementById('lead-list');
       wrap.innerHTML = leads.map(l => {
         const active = l.id === currentLeadId;
@@ -323,16 +343,27 @@
           ? 'bg-rose-50 text-rose-700 border-rose-200'
           : 'bg-blue-50 text-blue-700 border-blue-200';
         const gmv = l.monthly_gmv_inr ? `₹${(l.monthly_gmv_inr / 100000).toFixed(1)}L/mo` : 'GMV TBD';
+        const subLabel = l.company || l.business_type || l.email;
         return `
-          <button onclick="selectLead('${l.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-blue-50/70 border-blue-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
+          <button data-lead-id="${l.id}" onclick="selectLead('${l.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-blue-50/70 border-blue-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(l.name)}</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badgeColor}">${l.lead_temperature}</span>
             </div>
-            <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(l.company || l.email)} • ${gmv}</div>
+            <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(subLabel)} • ${gmv}</div>
             <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(l.disposition)}</div>
           </button>`;
       }).join('');
+      const activeBtn = wrap.querySelector(`[data-lead-id="${currentLeadId}"]`);
+      if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+
+    async function resetDemoData() {
+      await api('/api/demo/reset', { method: 'POST' });
+      currentLeadId = 'lead_d2c_ananya';
+      await loadLeads();
+      await selectLead('lead_d2c_ananya');
+      document.getElementById('telemetry-panel').innerHTML = '<p class="text-slate-400">Demo reset complete. Run a turn to inspect AI telemetry.</p>';
     }
 
     function startNewLead() {
@@ -422,8 +453,8 @@
 
     function renderTelemetry(resp) {
       document.getElementById('telemetry-panel').innerHTML = `
-        <div class="grid grid-cols-2 gap-y-1.5 text-xs">
-          <span class="text-slate-500">Model Used</span><span class="font-mono text-slate-900 text-right truncate">${escapeHtml(resp.model_used)}</span>
+        <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 text-xs">
+          <span class="text-slate-500">Model Used</span><span class="font-mono text-[11px] text-slate-900 text-right break-all">${escapeHtml(resp.model_used)}</span>
           <span class="text-slate-500">Intent</span><span class="text-slate-800 text-right">${escapeHtml(resp.intent)}</span>
           <span class="text-slate-500">Sentiment</span><span class="text-slate-800 text-right">${escapeHtml(resp.sentiment)}</span>
           <span class="text-slate-500">Failover</span><span class="text-right ${resp.fallback_triggered ? 'text-amber-600 font-bold' : 'text-slate-700'}">${resp.fallback_triggered}</span>
@@ -446,6 +477,14 @@
       btn.disabled = true;
       btn.textContent = 'Thinking...';
 
+      const box = document.getElementById('chat-messages');
+      if (box.querySelector('.text-center')) box.innerHTML = '';
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm rzp-blue text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(message)}</div></div></div>
+        <div id="pending-ai-bubble" class="flex justify-start"><div class="rounded-2xl px-4 py-3 text-xs bg-slate-100 border border-slate-200 text-slate-500 animate-pulse">AI Sales Engineer is thinking &amp; checking Razorpay KB...</div></div>
+      `);
+      box.scrollTop = box.scrollHeight;
+
       try {
         const body = {
           lead_id: overrideOpts.lead_id !== undefined ? overrideOpts.lead_id : currentLeadId,
@@ -461,6 +500,9 @@
         currentLeadId = resp.lead_id;
         await selectLead(resp.lead_id);
         renderTelemetry(resp);
+      } catch (err) {
+        const p = document.getElementById('pending-ai-bubble');
+        if (p) p.innerHTML = `<div class="rounded-2xl px-4 py-3 text-xs bg-rose-50 border border-rose-200 text-rose-700">Error: ${escapeHtml(err.message)}</div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = 'Send';
@@ -508,6 +550,7 @@
           simulate_primary_failure: true,
         });
       } else if (key === 'optout') {
+        startNewLead();
         await sendChat(null, {
           name: 'OptOut User',
           email: `optout_${Date.now()}@demo.in`,
@@ -517,12 +560,19 @@
     }
 
     async function loadFollowups() {
+      const tbody = document.getElementById('fu-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Loading follow-ups...</td></tr>';
       const rows = await api('/api/followups');
-      document.getElementById('fu-table-body').innerHTML = rows.map(r => `
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No follow-ups logged yet. Click Execute Follow-up Cycle above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(r.lead_name)}<div class="text-[11px] font-normal text-slate-500">${escapeHtml(r.company || '')}</div></td>
+          <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(r.lead_name)}<div class="text-[11px] font-normal text-slate-500">${escapeHtml(r.company || r.lead_id)}</div></td>
           <td class="py-3 px-3 uppercase text-blue-600 font-semibold">${escapeHtml(r.channel)}</td>
           <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${escapeHtml(r.status)}</span></td>
+          <td class="py-3 px-3 whitespace-nowrap text-slate-500">${escapeHtml((r.executed_at || r.created_at || '').replace('T', ' ').slice(0, 16))}</td>
           <td class="py-3 px-3 text-slate-700">${escapeHtml(r.decision_reason)}</td>
           <td class="py-3 px-3 text-slate-600 max-w-md">${escapeHtml(r.message_content || r.stop_reason || '')}</td>
         </tr>
@@ -534,14 +584,28 @@
       const res = await api('/api/followups/run', { method: 'POST', body: JSON.stringify({ hours_ahead: hours, dry_run: dryRun }) });
       const box = document.getElementById('fu-decision-summary');
       box.classList.remove('hidden');
+      const sentLabel = dryRun ? 'Would Send' : 'Sent';
       box.innerHTML = `
-        <div class="font-bold text-slate-900 mb-3">${dryRun ? 'Preview (Dry Run)' : 'Executed Follow-up Cycle'}: Sent=${res.followups_sent} • Stopped=${res.stopped_leads} • Escalated=${res.escalated_leads} • Skipped (Opt-Out)=${res.skipped_opt_out}</div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">${res.decisions.map(d => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><b class="text-slate-900">${escapeHtml(d.name)}</b>: <span class="text-blue-600 font-semibold">${escapeHtml(d.action)}</span><div class="text-slate-500 mt-0.5">${escapeHtml(d.reason)}</div></div>`).join('')}</div>
+        <div class="font-bold text-slate-900 mb-3">${dryRun ? 'Preview (Dry Run)' : 'Executed Follow-up Cycle'}: ${sentLabel}=${res.followups_sent} • Stopped=${res.stopped_leads} • Escalated=${res.escalated_leads} • Skipped (Opt-Out)=${res.skipped_opt_out}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">${res.decisions.map(d => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><b class="text-slate-900">${escapeHtml(d.name)}</b> <span class="text-[10px] text-slate-400">(${escapeHtml(d.lead_id)})</span>: <span class="text-blue-600 font-semibold">${escapeHtml(d.action)}</span><div class="text-slate-500 mt-0.5">${escapeHtml(d.reason)}</div></div>`).join('')}</div>
       `;
       await loadFollowups();
     }
 
+    function renderReportHtml(md) {
+      return String(md || '').split('\n').map(line => {
+        if (line.startsWith('# ')) return `<h2 class="text-base font-bold text-slate-900 pb-1 border-b border-slate-200">${formatMarkdown(line.slice(2))}</h2>`;
+        if (line.startsWith('## ')) return `<h3 class="text-sm font-bold text-blue-700 pt-2">${formatMarkdown(line.slice(3))}</h3>`;
+        if (line.startsWith('  - ')) return `<div class="pl-6 text-slate-700">• ${formatMarkdown(line.slice(4))}</div>`;
+        if (line.startsWith('- ')) return `<div class="pl-2 text-slate-800">• ${formatMarkdown(line.slice(2))}</div>`;
+        if (line.startsWith('_') && line.endsWith('_')) return `<div class="text-[11px] text-slate-500 italic">${escapeHtml(line.slice(1, -1))}</div>`;
+        if (!line.trim()) return '<div class="h-1"></div>';
+        return `<p class="text-slate-700">${formatMarkdown(line)}</p>`;
+      }).join('');
+    }
+
     async function loadBI() {
+      document.getElementById('bi-kpis').innerHTML = '<div class="col-span-full text-xs text-slate-400 py-3">Loading live metrics...</div>';
       const [bi, reports] = await Promise.all([api('/api/reports/bi'), api('/api/reports/daily')]);
       const f = bi.funnel;
       const ai = bi.ai_metrics;
@@ -564,7 +628,7 @@
       document.getElementById('bi-product-demand').innerHTML = `<h3 class="text-sm font-bold text-slate-900">Product Demand</h3>` +
         Object.entries(bi.product_demand).map(([k, v]) => `
           <div class="space-y-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-700 font-medium">${escapeHtml(k)}</span><span class="font-bold text-blue-600">${v} leads</span></div>
+            <div class="flex justify-between"><span class="text-slate-700 font-medium">${escapeHtml(k)}</span><span class="font-bold text-blue-600">${v} ${v === 1 ? 'lead' : 'leads'}</span></div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full rzp-blue rounded-full" style="width:${Math.round((v / maxProd) * 100)}%"></div></div>
           </div>`).join('');
 
@@ -580,23 +644,27 @@
         bi.recommendations.map(r => `<div class="text-xs p-3 rounded-lg bg-blue-50/70 border border-blue-200 text-slate-800 leading-relaxed">${escapeHtml(r)}</div>`).join('');
 
       if (reports.length) {
-        document.getElementById('daily-report-preview').textContent = reports[0].summary_markdown;
+        document.getElementById('daily-report-preview').innerHTML = renderReportHtml(reports[0].summary_markdown);
+        document.getElementById('daily-report-status').textContent = `Last generated: ${(reports[0].created_at || '').replace('T', ' ').slice(0, 16)} UTC (click "Generate Daily Report" to refresh with latest leads)`;
       }
     }
 
     async function generateDailyReport() {
+      document.getElementById('daily-report-preview').innerHTML = '<p class="text-slate-400">Generating fresh daily management report...</p>';
       const rep = await api('/api/reports/daily/generate', { method: 'POST' });
-      document.getElementById('daily-report-preview').textContent = rep.summary_markdown;
+      document.getElementById('daily-report-preview').innerHTML = renderReportHtml(rep.summary_markdown);
       await loadBI();
     }
 
     async function loadEvalsAndBenchmarks() {
+      document.getElementById('benchmark-wrap').innerHTML = '<p class="text-xs text-slate-400 py-3">Measuring live RAG, lead scorer, and AI model benchmarks...</p>';
       const [runs, bench] = await Promise.all([api('/api/evals'), api('/api/benchmarks')]);
       if (runs.length) renderEvalResult(runs[0]);
       renderBenchmarks(bench);
     }
 
     async function runEvals() {
+      document.getElementById('eval-table-wrap').innerHTML = '<p class="text-xs text-blue-600 font-medium py-4 animate-pulse">Running all 7 automated evaluation scenarios against live AI pipeline...</p>';
       const res = await api('/api/evals/run', { method: 'POST' });
       renderEvalResult({
         overall_score: res.overall_score_pct,
@@ -623,12 +691,12 @@
           <tbody class="divide-y divide-slate-100">
             ${r.results.map(c => `
               <tr class="hover:bg-slate-50">
-                <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(c.name)}</td>
-                <td class="py-2.5 px-3">${c.passed ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">PASS</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">FAIL</span>'}</td>
-                <td class="py-2.5 px-3">${c.hallucination_detected ? 'YES' : '0%'}</td>
-                <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHtml(c.model_used)}${c.fallback_triggered ? ' (failover)' : ''}</td>
-                <td class="py-2.5 px-3">${c.latency_ms} ms</td>
-                <td class="py-2.5 px-3 text-slate-500 max-w-md truncate">${escapeHtml(c.reply_preview)}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(c.name)}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.passed ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">PASS</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">FAIL</span>'}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.hallucination_detected ? 'YES' : '0%'}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(c.model_used)}${c.fallback_triggered ? ' (failover)' : ''}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${c.latency_ms} ms</td>
+                <td class="py-2.5 px-3 text-slate-500 max-w-sm truncate" title="${escapeHtml(c.reply_preview)}">${escapeHtml(c.reply_preview)}</td>
               </tr>
             `).join('')}
           </tbody>
