@@ -641,32 +641,77 @@
       renderBenchmarks(bench);
     }
 
+    function statusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      let style = 'bg-slate-100 text-slate-600';
+      if (/(active|live|ready|ok|running)/.test(s)) style = 'bg-emerald-50 text-emerald-700';
+      else if (/(fallback|mock|offline|error|down)/.test(s)) style = 'bg-amber-50 text-amber-700';
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-medium ${style}">${escapeHtml(status || 'Unknown')}</span>`;
+    }
+
+    function statTile(label, value, hint) {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div class="text-xs text-slate-500">${escapeHtml(label)}</div>
+          <div class="text-lg font-semibold text-slate-900 mt-0.5">${escapeHtml(value)}</div>
+          ${hint ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(hint)}</div>` : ''}
+        </div>`;
+    }
+
+    function modelCard(m) {
+      return `
+        <article class="bg-white border border-slate-200 rounded-lg p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-500">${escapeHtml(m.role)}</div>
+              <div class="text-base font-semibold text-blue-700 mt-0.5">${escapeHtml(m.selected)}</div>
+            </div>
+            ${statusBadge(m.status)}
+          </div>
+
+          <p class="text-sm text-slate-700 mt-3">${escapeHtml(m.trade_offs)}</p>
+
+          <dl class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <dt class="text-slate-500">Cost per 1M tokens</dt>
+              <dd class="text-slate-900 font-medium mt-0.5">${escapeHtml(m.cost_per_1m_tokens)}</dd>
+            </div>
+            <div>
+              <dt class="text-slate-500">Other options considered</dt>
+              <dd class="text-slate-900 mt-0.5">${escapeHtml(m.alternatives)}</dd>
+            </div>
+          </dl>
+        </article>`;
+    }
+
     function renderBenchmarks(b) {
-      document.getElementById('benchmark-wrap').innerHTML = `
-        <h3 class="text-sm font-bold text-slate-900 mb-1.5">Model Selection, Trade-Offs &amp; Benchmarks</h3>
-        <p class="text-xs text-slate-500 mb-3">RAG Retriever: <b>${b.rag_avg_latency_ms} ms/query</b> • Lead Scorer: <b>${b.lead_scorer_avg_latency_ms} ms/lead</b> • Live Probe: <b>${escapeHtml(b.live_llm_probe.model_used)}</b> (${b.live_llm_probe.latency_ms} ms)</p>
-        <table class="w-full text-xs text-left">
-          <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200 bg-slate-50">
-            <tr><th class="py-2.5 px-3">Component Role</th><th class="py-2.5 px-3">Selected</th><th class="py-2.5 px-3">Alternatives</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Cost / 1M Tok</th><th class="py-2.5 px-3">Trade-offs</th></tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${b.models_matrix.map(m => `
-              <tr class="hover:bg-slate-50">
-                <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(m.role)}</td>
-                <td class="py-2.5 px-3 text-blue-600 font-medium">${escapeHtml(m.selected)}</td>
-                <td class="py-2.5 px-3 text-slate-500">${escapeHtml(m.alternatives)}</td>
-                <td class="py-2.5 px-3">${escapeHtml(m.status)}</td>
-                <td class="py-2.5 px-3">${escapeHtml(m.cost_per_1m_tokens)}</td>
-                <td class="py-2.5 px-3 text-slate-700">${escapeHtml(m.trade_offs)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
+      const wrap = document.getElementById('benchmark-wrap');
+
+      if (!b) {
+        wrap.innerHTML = `<p class="text-sm text-slate-500">Benchmarks aren't available yet. Check that the backend is running, then reload.</p>`;
+        return;
+      }
+
+      const probe = b.live_llm_probe || {};
+      const models = Array.isArray(b.models_matrix) ? b.models_matrix : [];
+
+      wrap.innerHTML = `
+        <h3 class="text-base font-bold text-slate-900">Which models power this app, and why</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Speed is measured live. Each card shows the chosen model and what it costs us.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          ${statTile('Document search', `${b.rag_avg_latency_ms ?? '–'} ms`, 'average per question')}
+          ${statTile('Lead scoring', `${b.lead_scorer_avg_latency_ms ?? '–'} ms`, 'average per lead')}
+          ${statTile('Live AI model', probe.model_used || 'Not connected', probe.latency_ms != null ? `${probe.latency_ms} ms test reply` : '')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${models.length ? models.map(modelCard).join('') : '<p class="text-sm text-slate-500">No models listed.</p>'}
+        </div>`;
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     (async () => {
