@@ -1,0 +1,130 @@
+[
+  {
+    "id": "pg-standard",
+    "category": "pricing",
+    "product": "Payment Gateway",
+    "title": "Razorpay Payment Gateway - Standard Plan Pricing",
+    "content": "Standard Plan has ₹0 setup fee and ₹0 annual maintenance fee. Standard transaction fee (MDR) is 2% per successful transaction for domestic Credit/Debit cards, Netbanking, and Wallets (plus applicable GST). Amex, Diners, Corporate Cards, International Cards, and Card EMI carry a 3% fee (plus GST). UPI and RuPay Debit Card pricing follows RBI/NPCI zero-MDR regulations on eligible merchant categories/platform terms. Standard settlement cycle is T+2 working days.",
+    "keywords": ["pricing", "fee", "mdr", "2%", "3%", "setup fee", "settlement", "t+2", "standard plan", "charges"]
+  },
+  {
+    "id": "pricing-enterprise-policy",
+    "category": "policy",
+    "product": "Enterprise Pricing",
+    "title": "Enterprise Custom Pricing & Discount Policy",
+    "content": "Custom MDR pricing below 2% is strictly reserved for high-volume merchants processing more than ₹25 Lakhs/month (₹3 Cr+/year) GMV and requires formal underwriting and approval by Razorpay Enterprise Sales. AI Sales Agents are NEVER authorized to grant, promise, or quote ad-hoc discounts below 2%. If a prospect processes <₹25L/month and asks for a discount, politely decline and explain the transparent ₹0-maintenance Standard Plan and ROI levers (higher success rate, Magic Checkout RTO savings). If they process >=₹25L/month, escalate to Enterprise Sales for a custom quote.",
+    "keywords": ["discount", "custom pricing", "enterprise", "negotiate", "lower rate", "1.5%", "1%", "unauthorized"]
+  },
+  {
+    "id": "pg-features",
+    "category": "product",
+    "product": "Payment Gateway",
+    "title": "Razorpay Payment Gateway - Capabilities & Integrations",
+    "content": "Supports 100+ payment methods including UPI (Intent, Collect, QR), Credit/Debit cards, 50+ Netbanking banks, Wallets, EMI, and PayLater/BNPL. Features intelligent dynamic routing for industry-leading transaction success rates and 99.9%+ uptime. Offers drop-in Standard Checkout, Custom Checkout, SDKs for Web/React/Android/iOS/Flutter, and no-code plugins for Shopify, WooCommerce, Magento, Wix, and WordPress.",
+    "keywords": ["payment gateway", "api", "sdk", "shopify", "woocommerce", "upi", "success rate", "integration", "checkout"]
+  },
+  {
+    "id": "magic-checkout",
+    "category": "product",
+    "product": "Magic Checkout",
+    "title": "Razorpay Magic Checkout for D2C E-Commerce",
+    "content": "1-click checkout built for D2C brands on Shopify, WooCommerce, and custom storefronts. Pre-fills shipping addresses and saved payment details for 70M+ Indian shoppers, reducing checkout time by up to 5x and lifting order conversion by 15-20%. Includes ML-powered RTO (Return-to-Origin) Intelligence that detects high-risk COD orders and nudges COD-to-prepaid conversion, cutting COD RTO losses by 20-30%. Typically priced as an add-on SaaS/per-order plan bundled with Payment Gateway.",
+    "keywords": ["magic checkout", "d2c", "cod", "rto", "return to origin", "shopify", "conversion", "1-click"]
+  },
+  {
+    "id": "payment-links-pages",
+    "category": "product",
+    "product": "Payment Links & Pages",
+    "title": "Payment Links & Payment Pages (No-Code)",
+    "content": "Accept payments instantly without a website or developer using Payment Links (shareable via WhatsApp, SMS, Email) and Payment Pages (customizable mini-storefronts with GST invoices and custom fields). Ideal for freelancers, coaches, consultants, clinics, and Instagram/WhatsApp sellers. Uses the same 2% Standard Plan pricing with ₹0 setup fee.",
+    "keywords": ["no website", "payment links", "payment pages", "freelancer", "whatsapp", "instagram", "no code"]
+  },
+  {
+    "id": "subscriptions",
+    "category": "product",
+    "product": "Subscriptions",
+    "title": "Razorpay Subscriptions & UPI AutoPay",
+    "content": "Automate recurring billing for SaaS, EdTech, memberships, OTT, and lending. Supports UPI AutoPay (instant e-mandate setup up to ₹15,000 without OTP per transaction, and higher limits up to ₹1L for eligible categories like mutual funds/insurance/education), eMandate (NACH), and RBI-compliant Card Tokenization standing instructions. Includes automated smart retries and dunning emails for failed renewals.",
+    "keywords": ["subscriptions", "recurring", "upi autopay", "saas", "edtech", "emandate", "auto debit", "dunning"]
+  },
+  {
+    "id": "route-split",
+    "category": "product",
+    "product": "Razorpay Route",
+    "title": "Razorpay Route - Marketplace Split Payments",
+    "content": "Built for multi-vendor marketplaces, aggregators, and platforms. Automatically splits incoming customer payments across multiple sellers/vendors, deducts platform commissions before settlement, handles linked-account KYC, and manages partial refunds/reversals seamlessly via API.",
+    "keywords": ["route", "marketplace", "split payment", "vendor", "commission", "multi-vendor", "aggregator"]
+  },
+  {
+    "id": "international",
+    "category": "product",
+    "product": "International Payments",
+    "title": "Razorpay International Payments & Cross-Border",
+    "content": "Accept international payments in 100+ currencies via International Cards, Apple Pay, PayPal, and global wallets with INR settlement in India. Fee is ~3% per international transaction (plus applicable FX/GST). Includes automated FIRA/FIRS generation for export compliance, making it ideal for SaaS exporters, agencies, and global D2C.",
+    "keywords": ["international", "usd", "global", "cross border", "export", "fira", "paypal", "currency"]
+  },
+  {
+    "id": "razorpayx",
+    "category": "product",
+    "product": "RazorpayX",
+    "title": "RazorpayX Business Banking & Payouts",
+    "content": "Business banking suite for automated vendor payouts (IMPS/NEFT/RTGS/UPI 24x7), GST/TDS auto-payment, corporate cards, and XPayroll. Connects seamlessly with Razorpay Payment Gateway collections so incoming funds can trigger automated vendor payouts.",
+    "keywords": ["razorpayx", "payouts", "vendor payout", "payroll", "business banking", "current account"]
+  },
+  {
+    "id": "razorpay-pos",
+    "category": "product",
+    "product": "Razorpay POS",
+    "title": "Razorpay POS (Ezetap) Omnichannel Retail",
+    "content": "In-store Android Smart POS terminals, Soundbox, and Tap-to-Pay solutions integrated with online Razorpay reconciliation. Ideal for retail chains, restaurants, and clinics wanting unified online + offline reporting.",
+    "keywords": ["pos", "ezetap", "retail", "offline", "card machine", "soundbox", "omnichannel"]
+  },
+  {
+    "id": "kyc-onboarding",
+    "category": "onboarding",
+    "product": "Onboarding & KYC",
+    "title": "KYC Documents, Timelines & Sandbox Access",
+    "content": "Instant Sandbox test API keys are available immediately upon signup to start integration. For live activation: Proprietorships/Individuals need PAN, Bank Account details, and Business proof (Udyam/GST/Shop Act); Private Limited/LLPs need Company PAN, COI, MOA/AOA or LLP agreement, and Director KYC. Digital KYC verification typically completes in 24-72 hours when documents and live website/app policy pages (Privacy, Terms, Refund/Cancellation, Contact) are complete.",
+    "keywords": ["kyc", "documents", "gst", "pan", "onboarding", "sandbox", "activation", "timeline", "how long"]
+  },
+  {
+    "id": "comp-cashfree",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Razorpay vs. Cashfree Payments",
+    "content": "Cashfree often pitches slightly lower entry pricing (~1.90-1.95%) and fast payouts. Razorpay differentiates on: (1) Higher payment success rates via smart multi-bank dynamic routing (a 1-2% conversion lift outweighs a 0.05% MDR difference), (2) Magic Checkout which cuts D2C COD RTO losses by 20-30%, (3) Unified ecosystem covering PG + Subscriptions + Route + RazorpayX + POS under one vendor, and (4) Top-rated SDKs and Shopify/WooCommerce ecosystem.",
+    "keywords": ["cashfree", "competitor", "compare", "cheaper", "1.9%", "1.95%"]
+  },
+  {
+    "id": "comp-payu",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Razorpay vs. PayU",
+    "content": "PayU has legacy enterprise card presence. Razorpay outperforms PayU on modern developer experience (clean REST APIs, instant sandbox, webhook tooling), faster digital KYC onboarding, native Magic Checkout for D2C conversion, UPI AutoPay reliability, and unified RazorpayX payout banking.",
+    "keywords": ["payu", "competitor", "compare", "legacy"]
+  },
+  {
+    "id": "comp-stripe",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Razorpay vs. Stripe (India)",
+    "content": "Stripe India operates invite-only for new Indian merchants and has limited depth in Indian domestic payment rails like native UPI Intent/UPI AutoPay and RuPay/local Netbanking flows. Razorpay provides immediate Indian onboarding, full UPI/UPI AutoPay/Netbanking/EMI coverage, automated Indian GST/FIRA compliance, and 100+ currency international acceptance.",
+    "keywords": ["stripe", "competitor", "compare", "india", "invite only", "global"]
+  },
+  {
+    "id": "comp-phonepe-paytm",
+    "category": "competitor",
+    "product": "Competitor Comparison",
+    "title": "Razorpay vs. PhonePe PG / Paytm PG",
+    "content": "PhonePe and Paytm PGs have strong consumer UPI brand recognition, often pitching aggressive introductory UPI offers. Razorpay provides neutral, reliable multi-rail routing across all UPI apps plus Credit/Debit Cards, EMI, BNPL, Magic Checkout, Subscriptions, and Route without single-wallet dependency.",
+    "keywords": ["phonepe", "paytm", "competitor", "compare", "upi"]
+  },
+  {
+    "id": "settlement-add-on",
+    "category": "pricing",
+    "product": "Instant Settlements",
+    "title": "Instant Settlements & Early Settlement Options",
+    "content": "While standard settlement is T+2 working days (domestic), eligible verified merchants can enable Instant Settlements (funds settled within minutes, 24x7 including bank holidays) for a small transparent convenience fee per settled amount, improving working capital cashflow.",
+    "keywords": ["instant settlement", "settlement", "t+2", "cashflow", "working capital", "fast payout"]
+  }
+]
