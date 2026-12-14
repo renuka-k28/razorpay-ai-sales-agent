@@ -14,6 +14,8 @@ from app.config import settings
 
 # Approximate public API pricing ($ per 1M tokens) for unit economics & reporting
 MODEL_COST_PER_1M: dict[str, tuple[float, float]] = {
+    "gemini-flash-lite-latest": (0.10, 0.40),
+    "gemini-3.1-flash-lite": (0.10, 0.40),
     "gemini-2.5-flash": (0.15, 0.60),
     "llama-3.3-70b-versatile": (0.59, 0.79),
     "llama-3.1-8b-instant": (0.05, 0.08),
@@ -65,14 +67,16 @@ class MultiModelRouter:
         self.timeout_seconds = timeout_seconds
 
     def _call_gemini(
-        self, system_prompt: str, messages: list[dict[str, str]], json_mode: bool = True
+        self, system_prompt: str, messages: list[dict[str, str]], json_mode: bool = True, model_override: str | None = None
     ) -> tuple[str, int, int]:
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY not configured")
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
-        )
+        model = model_override or settings.gemini_model
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        headers = {
+            "Content-Type": "application/json",
+            "X-goog-api-key": settings.gemini_api_key,
+        }
         contents = []
         for m in messages:
             role = "model" if m["role"] == "assistant" else "user"
@@ -88,7 +92,7 @@ class MultiModelRouter:
             "generationConfig": gen_cfg,
         }
         with httpx.Client(timeout=self.timeout_seconds) as client:
-            resp = client.post(url, json=payload)
+            resp = client.post(url, headers=headers, json=payload)
             if resp.status_code >= 400:
                 raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:250]}")
             data = resp.json()
@@ -166,6 +170,8 @@ class MultiModelRouter:
         else:
             if settings.gemini_api_key:
                 chain.append(("gemini", settings.gemini_model))
+                if settings.gemini_model != "gemini-3.1-flash-lite":
+                    chain.append(("gemini", "gemini-3.1-flash-lite"))
             if settings.groq_api_key:
                 chain.append(("groq", settings.groq_model))
         if settings.openrouter_api_key:
@@ -180,7 +186,9 @@ class MultiModelRouter:
                     raise RuntimeError(f"Simulated outage on primary provider ({provider}/{model_name})")
 
                 if provider == "gemini":
-                    text, pt, ct = self._call_gemini(system_prompt, messages, json_mode=json_mode)
+                    text, pt, ct = self._call_gemini(
+                        system_prompt, messages, json_mode=json_mode, model_override=model_name
+                    )
                 elif provider == "groq":
                     text, pt, ct = self._call_openai_compat(
                         "https://api.groq.com/openai/v1",
