@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Razorpay AI Sales Agent — FDE End-to-End Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #0b1220; color: #e2e8f0; }
+    .glass { background: rgba(17, 26, 46, 0.9); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .rzp-blue { background: #2b84ea; }
+    .rzp-blue-hover:hover { background: #1d6fd1; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg rzp-blue flex items-center justify-center font-bold text-white shadow">R</div>
+        <div>
+          <h1 class="text-base font-bold text-white leading-tight">Razorpay AI Sales Agent</h1>
+          <p class="text-xs text-slate-400">End-to-End Autonomous Sales, Follow-ups, BI & Evals</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="status-gemini" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Gemini: checking</span>
+        <span id="status-groq" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Groq: checking</span>
+
+        <label class="flex items-center gap-2 text-xs bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg cursor-pointer">
+          <input type="checkbox" id="toggle-fail-sim" class="accent-amber-500" onchange="toggleFailSim()" />
+          <span class="text-amber-300 font-medium">Simulate Primary AI Failure</span>
+        </label>
+
+        <button onclick="openKeyModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">
+          API Keys
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 flex gap-1 border-t border-slate-900">
+      <button onclick="switchTab('agent')" id="tab-btn-agent" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-blue-500 text-blue-400">1. Live Sales Agent</button>
+      <button onclick="switchTab('followups')" id="tab-btn-followups" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white">2. Autonomous Follow-ups</button>
+      <button onclick="switchTab('bi')" id="tab-btn-bi" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white">3. BI & Daily Reports</button>
+      <button onclick="switchTab('evals')" id="tab-btn-evals" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white">4. AI Evals & Benchmarks</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
+    <!-- TAB 1: LIVE SALES AGENT -->
+    <section id="tab-agent" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left Column: Leads & Mandatory Demo Scenarios -->
+      <div class="lg:col-span-3 space-y-4">
+        <div class="glass rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active & Returning Leads</h2>
+            <button onclick="startNewLead()" class="text-xs px-2 py-1 rounded rzp-blue rzp-blue-hover text-white font-medium">+ New</button>
+          </div>
+          <div id="lead-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="glass rounded-xl p-3.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Mandatory Demo Scenarios</h2>
+          <div class="space-y-1.5">
+            <button onclick="runScenario('undecided')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">1. Interested but Undecided</button>
+            <button onclick="runScenario('competitor')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">2. Competitor (Cashfree / Stripe)</button>
+            <button onclick="runScenario('discount')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">3. Unauthorized Discount (&lt;25L)</button>
+            <button onclick="runScenario('returning')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">4. Returning Customer (Ananya)</button>
+            <button onclick="runScenario('contradiction')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">5. Incomplete / Contradictory Info</button>
+            <button onclick="runScenario('failure')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">6. Primary AI / API Failure Recovery</button>
+            <button onclick="runScenario('optout')" class="w-full text-left text-xs px-2.5 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800">7. Opt-Out / No Further Contact</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Column: Chat Conversation -->
+      <div class="lg:col-span-6 glass rounded-xl flex flex-col h-[74vh]">
+        <div class="p-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="chat-lead-title" class="text-sm font-semibold text-white">New Prospective Merchant</div>
+            <div id="chat-lead-sub" class="text-xs text-slate-400">Select a lead or start chatting below</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="chat-channel" class="text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="web">Channel: Web Chat</option>
+              <option value="email">Channel: Email</option>
+              <option value="whatsapp">Channel: WhatsApp</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+        <form onsubmit="sendChat(event)" class="p-3 border-t border-slate-800 flex gap-2">
+          <input id="chat-input" type="text" placeholder="Ask about Razorpay pricing, Cashfree comparison, Magic Checkout, discounts..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" />
+          <button id="send-btn" type="submit" class="px-4 py-2 rounded-lg rzp-blue rzp-blue-hover text-white text-sm font-semibold">Send</button>
+        </form>
+      </div>
+
+      <!-- Right Column: Live CRM & AI Telemetry -->
+      <div class="lg:col-span-3 space-y-4">
+        <div class="glass rounded-xl p-3.5 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Qualification & CRM</h2>
+          <div id="crm-panel" class="text-xs space-y-2 text-slate-300">
+            <p class="text-slate-500">Send a message or pick a lead to inspect live CRM extraction, conversion score, and tool actions.</p>
+          </div>
+        </div>
+
+        <div class="glass rounded-xl p-3.5 space-y-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Last Turn Telemetry & Tools</h2>
+          <div id="telemetry-panel" class="text-xs space-y-2 text-slate-300">
+            <p class="text-slate-500">No turn executed yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUTONOMOUS FOLLOW-UPS -->
+    <section id="tab-followups" class="hidden space-y-4">
+      <div class="glass rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Autonomous Follow-up Decision Engine</h2>
+          <p class="text-xs text-slate-400">Independently evaluates lead temperature, cadence, consent/opt-out, max attempts (3), and high-GMV escalation.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="fu-hours" class="text-xs bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
+            <option value="24">Horizon: Next 24h</option>
+            <option value="72">Horizon: Next 72h</option>
+            <option value="168">Horizon: Next 7 Days</option>
+          </select>
+          <button onclick="runFollowups(true)" class="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">Dry Run</button>
+          <button onclick="runFollowups(false)" class="text-xs px-4 py-2 rounded-lg rzp-blue rzp-blue-hover text-white font-semibold">Execute Follow-up Cycle</button>
+        </div>
+      </div>
+
+      <div id="fu-decision-summary" class="hidden glass rounded-xl p-4 text-xs"></div>
+
+      <div class="glass rounded-xl p-4 overflow-x-auto">
+        <h3 class="text-sm font-semibold text-white mb-3">Follow-up Execution Log</h3>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 pr-3">Lead</th>
+              <th class="py-2 pr-3">Channel</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Decision Rationale</th>
+              <th class="py-2">Carried-Forward Message</th>
+            </tr>
+          </thead>
+          <tbody id="fu-table-body" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: BI & DAILY REPORTS -->
+    <section id="tab-bi" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Automated Business Intelligence & Daily Reports</h2>
+          <p class="text-xs text-slate-400">Real-time funnel metrics, product demand, lost-sale analysis, AI unit economics, and auto-generated executive reports.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadBI()" class="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600">Refresh Metrics</button>
+          <button onclick="generateDailyReport()" class="text-xs px-4 py-2 rounded-lg rzp-blue rzp-blue-hover text-white font-semibold">Generate Daily Management Report</button>
+          <a href="/api/reports/daily/latest.md" target="_blank" class="text-xs px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-medium">Download .MD</a>
+        </div>
+      </div>
+
+      <div id="bi-kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass rounded-xl p-4 space-y-2" id="bi-product-demand"></div>
+        <div class="glass rounded-xl p-4 space-y-2" id="bi-objections"></div>
+        <div class="glass rounded-xl p-4 space-y-2" id="bi-recommendations"></div>
+      </div>
+
+      <div class="glass rounded-xl p-4">
+        <h3 class="text-sm font-semibold text-white mb-2">Latest Automated Daily Management Report</h3>
+        <pre id="daily-report-preview" class="text-xs bg-slate-950/90 border border-slate-800 rounded-lg p-4 overflow-x-auto whitespace-pre-wrap text-slate-300"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI EVALS & BENCHMARKS -->
+    <section id="tab-evals" class="hidden space-y-4">
+      <div class="glass rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">AI Evaluation Framework & Model Benchmarking</h2>
+          <p class="text-xs text-slate-400">Automated regression tests for product accuracy, hallucination rate, discount guardrails, opt-out compliance, and failover.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="runBenchmarks()" class="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600">Run Model Benchmarks</button>
+          <button onclick="runEvals()" class="text-xs px-4 py-2 rounded-lg rzp-blue rzp-blue-hover text-white font-semibold">Run Full Eval Suite</button>
+        </div>
+      </div>
+
+      <div id="eval-summary" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      <div id="eval-table-wrap" class="glass rounded-xl p-4 overflow-x-auto"></div>
+      <div id="benchmark-wrap" class="glass rounded-xl p-4 overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <!-- API Key Configuration Modal -->
+  <div id="key-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Configure Free-Tier LLM Keys (Runtime)</h3>
+        <button onclick="closeKeyModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Keys are stored in server memory for this session. Without keys, the resilient local grounded engine handles requests automatically.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">Gemini API Key (Google AI Studio - Free)</label>
+          <input id="input-gemini-key" type="password" placeholder="AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Groq API Key (Fast Classifier & Failover - Free)</label>
+          <input id="input-groq-key" type="password" placeholder="gsk_..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeKeyModal()" class="text-xs px-3 py-2 rounded-lg bg-slate-800 text-slate-300">Cancel</button>
+        <button onclick="saveKeys()" class="text-xs px-4 py-2 rounded-lg rzp-blue text-white font-semibold">Save Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLeadId = null;
+    let currentLeadMeta = {};
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function switchTab(tab) {
+      ['agent', 'followups', 'bi', 'evals'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.toggle('border-blue-500', t === tab);
+        btn.classList.toggle('text-blue-400', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'followups') loadFollowups();
+      if (tab === 'bi') loadBI();
+      if (tab === 'evals') loadEvalsAndBenchmarks();
+    }
+
+    async function loadHealth() {
+      const h = await api('/api/health');
+      const g = document.getElementById('status-gemini');
+      const q = document.getElementById('status-groq');
+      g.textContent = h.gemini_configured ? 'Gemini: Live' : 'Gemini: Fallback Ready';
+      g.className = `text-xs px-2.5 py-1 rounded-full border ${h.gemini_configured ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
+      q.textContent = h.groq_configured ? 'Groq: Live' : 'Groq: Fallback Ready';
+      q.className = `text-xs px-2.5 py-1 rounded-full border ${h.groq_configured ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-slate-800 text-slate-300 border-slate-700'}`;
+      document.getElementById('toggle-fail-sim').checked = !!h.simulate_primary_failure;
+    }
+
+    async function toggleFailSim() {
+      const val = document.getElementById('toggle-fail-sim').checked;
+      await api('/api/config', { method: 'POST', body: JSON.stringify({ simulate_primary_failure: val }) });
+      await loadHealth();
+    }
+
+    function openKeyModal() { document.getElementById('key-modal').classList.remove('hidden'); }
+    function closeKeyModal() { document.getElementById('key-modal').classList.add('hidden'); }
+
+    async function saveKeys() {
+      const gemini = document.getElementById('input-gemini-key').value;
+      const groq = document.getElementById('input-groq-key').value;
+      const payload = {};
+      if (gemini) payload.gemini_api_key = gemini;
+      if (groq) payload.groq_api_key = groq;
+      await api('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+      closeKeyModal();
+      await loadHealth();
+    }
+
+    async function loadLeads() {
+      const leads = await api('/api/leads');
+      const wrap = document.getElementById('lead-list');
+      wrap.innerHTML = leads.map(l => {
+        const active = l.id === currentLeadId;
+        const badgeColor = l.status === 'converted' ? 'bg-emerald-900 text-emerald-300' : l.status === 'escalated' ? 'bg-amber-900 text-amber-300' : l.opted_out ? 'bg-rose-900 text-rose-300' : 'bg-blue-950 text-blue-300';
+        return `
+          <button onclick="selectLead('${l.id}')" class="w-full text-left p-2 rounded-lg border transition ${active ? 'bg-blue-950/60 border-blue-500' : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-white truncate">${l.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${badgeColor}">${l.lead_temperature}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${l.company || l.email}</div>
+            <div class="text-[10px] text-slate-500 truncate">${l.disposition}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function startNewLead() {
+      currentLeadId = null;
+      currentLeadMeta = { name: 'New Prospect', email: null };
+      document.getElementById('chat-lead-title').textContent = 'New Prospective Merchant';
+      document.getElementById('chat-lead-sub').textContent = 'Start typing below to ingest and qualify a new lead';
+      document.getElementById('chat-messages').innerHTML = '';
+      document.getElementById('crm-panel').innerHTML = '<p class="text-slate-500">New conversation started.</p>';
+      loadLeads();
+    }
+
+    async function selectLead(leadId) {
+      const data = await api(`/api/leads/${leadId}`);
+      currentLeadId = leadId;
+      currentLeadMeta = data.lead;
+      document.getElementById('chat-lead-title').textContent = `${data.lead.name} ${data.lead.company ? '— ' + data.lead.company : ''}`;
+      document.getElementById('chat-lead-sub').textContent = `${data.lead.email} • Preferred: ${data.lead.preferred_channel}`;
+      renderMessages(data.messages);
+      renderCRM(data.lead);
+      loadLeads();
+    }
+
+    function renderMessages(messages) {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = messages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm ${isUser ? 'rzp-blue text-white' : 'bg-slate-900 border border-slate-800 text-slate-200'}">
+              <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
+              ${!isUser ? `
+                <div class="mt-2 pt-1.5 border-t border-slate-800 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                  <span>${m.model_used || 'agent'} • ${m.latency_ms || 0}ms ${m.fallback_triggered ? '• <b class="text-amber-400">FAILOVER</b>' : ''}</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="sendFeedback(${m.id}, 5)" class="hover:text-emerald-400" title="Good response">👍</button>
+                    <button onclick="sendFeedback(${m.id}, 2)" class="hover:text-rose-400" title="Flag for improvement">👎</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderCRM(lead) {
+      const pct = Math.round((lead.conversion_probability || 0) * 100);
+      const gmv = lead.monthly_gmv_inr ? `₹${(lead.monthly_gmv_inr / 100000).toFixed(1)}L / mo` : 'Not shared yet';
+      document.getElementById('crm-panel').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Status:</span><span class="font-semibold text-white">${lead.disposition}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Business:</span><span>${lead.business_type || 'Pending'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Monthly GMV:</span><span class="font-medium text-emerald-300">${gmv}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Competitor:</span><span>${lead.current_provider || 'None'}</span></div>
+        <div>
+          <div class="flex justify-between mb-1"><span class="text-slate-400">Conversion Prob:</span><span class="font-bold text-blue-400">${pct}% (${lead.lead_temperature})</span></div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="h-full rzp-blue" style="width:${pct}%"></div></div>
+        </div>
+        <div><span class="text-slate-400 block mb-1">Recommended Stack:</span>
+          <div class="flex flex-wrap gap-1">${(lead.recommended_products || []).map(p => `<span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800 text-[11px]">${p}</span>`).join('') || '<span class="text-slate-500">TBD</span>'}</div>
+        </div>
+        ${lead.onboarding_link ? `<div class="p-2 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-300 break-all">Onboarding Link: ${lead.onboarding_link}</div>` : ''}
+        ${lead.callback_slot ? `<div class="p-2 rounded bg-blue-950/60 border border-blue-800 text-blue-300">Callback: ${lead.callback_slot}</div>` : ''}
+        ${lead.escalated_to_human ? `<div class="p-2 rounded bg-amber-950/60 border border-amber-800 text-amber-300">Escalated: ${lead.escalation_reason}</div>` : ''}
+        ${lead.opted_out ? `<div class="p-2 rounded bg-rose-950/60 border border-rose-800 text-rose-300">OPTED OUT — Do Not Contact enforced</div>` : ''}
+        ${(lead.contradictions || []).length ? `<div class="p-2 rounded bg-amber-950/40 border border-amber-700 text-amber-200">Contradictions: ${lead.contradictions.join('; ')}</div>` : ''}
+      `;
+    }
+
+    function renderTelemetry(resp) {
+      document.getElementById('telemetry-panel').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Model:</span><span class="font-mono text-white">${resp.model_used}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Intent / Sentiment:</span><span>${resp.intent} / ${resp.sentiment}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Failover Triggered:</span><span class="${resp.fallback_triggered ? 'text-amber-400 font-bold' : 'text-slate-300'}">${resp.fallback_triggered}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Latency / Cost:</span><span>${resp.latency_ms} ms / $${resp.estimated_cost_usd}</span></div>
+        <div>
+          <span class="text-slate-400 block mb-1">Executed Tools (${resp.tool_actions.length}):</span>
+          <pre class="bg-slate-950 border border-slate-800 rounded p-2 text-[10px] overflow-x-auto max-h-40">${escapeHtml(JSON.stringify(resp.tool_actions, null, 2))}</pre>
+        </div>
+      `;
+    }
+
+    async function sendChat(e, overrideOpts = {}) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const message = overrideOpts.message || input.value.trim();
+      if (!message) return;
+      input.value = '';
+      const btn = document.getElementById('send-btn');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const body = {
+          lead_id: overrideOpts.lead_id !== undefined ? overrideOpts.lead_id : currentLeadId,
+          email: overrideOpts.email || currentLeadMeta.email || undefined,
+          name: overrideOpts.name || currentLeadMeta.name || undefined,
+          channel: document.getElementById('chat-channel').value,
+          message,
+        };
+        if (overrideOpts.simulate_primary_failure !== undefined) {
+          body.simulate_primary_failure = overrideOpts.simulate_primary_failure;
+        }
+        const resp = await api('/api/chat', { method: 'POST', body: JSON.stringify(body) });
+        currentLeadId = resp.lead_id;
+        await selectLead(resp.lead_id);
+        renderTelemetry(resp);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      }
+    }
+
+    async function sendFeedback(interactionId, rating) {
+      let note = null;
+      let tag = null;
+      if (rating <= 3) {
+        note = prompt('Flagged for continuous improvement. What should the agent improve?') || 'Needs sharper answer';
+        tag = 'human_flagged';
+      }
+      await api('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ interaction_id: interactionId, human_rating: rating, issue_tag: tag, correction_note: note }),
+      });
+      alert(rating >= 4 ? 'Positive rating logged for eval dataset!' : 'Flagged to Continuous Improvement Queue in BI tab!');
+    }
+
+    async function runScenario(key) {
+      if (key === 'undecided') {
+        startNewLead();
+        await sendChat(null, { name: 'Sneha Gupta', email: `sneha_${Date.now()}@d2cbrand.in`, message: "We run a Shopify D2C beauty store doing 10 lakhs/month, but we're undecided on switching payment gateways right now." });
+      } else if (key === 'competitor') {
+        startNewLead();
+        await sendChat(null, { name: 'Karan Rao', email: `karan_${Date.now()}@saas.in`, message: "Cashfree offered us 1.9% and we also looked at Stripe India. Why should we go with Razorpay for our 15L/month SaaS + D2C store?" });
+      } else if (key === 'discount') {
+        startNewLead();
+        await sendChat(null, { name: 'Mohit Agarwal', email: `mohit_${Date.now()}@retail.in`, message: "We process 6 lakhs per month. Give me a special 1.1% MDR discount and I will sign up today." });
+      } else if (key === 'returning') {
+        await selectLead('lead_d2c_ananya');
+        await sendChat(null, { lead_id: 'lead_d2c_ananya', message: "Hi, I'm back! Can you show the Magic Checkout RTO savings for my 18L/mo store and send the activation link?" });
+      } else if (key === 'contradiction') {
+        startNewLead();
+        const em = `contra_${Date.now()}@marketplace.in`;
+        await sendChat(null, { name: 'Devika Sen', email: em, message: "We do 4 lakhs per month on Stripe." });
+        await sendChat(null, { email: em, message: "Actually we process 35 lakhs per month on PayU and need custom pricing." });
+      } else if (key === 'failure') {
+        startNewLead();
+        await sendChat(null, {
+          name: 'Failover Test',
+          email: `fail_${Date.now()}@demo.in`,
+          message: "Explain Razorpay Subscriptions and UPI AutoPay pricing for our 12L/month EdTech platform.",
+          simulate_primary_failure: true,
+        });
+      } else if (key === 'optout') {
+        await sendChat(null, {
+          name: 'OptOut User',
+          email: `optout_${Date.now()}@demo.in`,
+          message: "Please stop contacting me and send no further communication.",
+        });
+      }
+    }
+
+    async function loadFollowups() {
+      const rows = await api('/api/followups');
+      document.getElementById('fu-table-body').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 font-medium text-white">${r.lead_name}<div class="text-[10px] text-slate-500">${r.company || ''}</div></td>
+          <td class="py-2.5 pr-3 uppercase text-blue-300">${r.channel}</td>
+          <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-[10px] ${r.status === 'sent' ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">${r.status}</span></td>
+          <td class="py-2.5 pr-3 text-slate-300">${escapeHtml(r.decision_reason)}</td>
+          <td class="py-2.5 text-slate-400 max-w-md">${escapeHtml(r.message_content || r.stop_reason || '')}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function runFollowups(dryRun) {
+      const hours = Number(document.getElementById('fu-hours').value);
+      const res = await api('/api/followups/run', { method: 'POST', body: JSON.stringify({ hours_ahead: hours, dry_run: dryRun }) });
+      const box = document.getElementById('fu-decision-summary');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="font-semibold text-white mb-2">${dryRun ? 'Dry-Run' : 'Executed'} Follow-up Cycle: Sent=${res.followups_sent}, Stopped=${res.stopped_leads}, Escalated=${res.escalated_leads}, Skipped(Opt-Out)=${res.skipped_opt_out}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${res.decisions.map(d => `<div class="p-2 rounded bg-slate-900 border border-slate-800"><b>${d.name}</b>: <span class="text-blue-300">${d.action}</span> — ${escapeHtml(d.reason)}</div>`).join('')}</div>
+      `;
+      await loadFollowups();
+    }
+
+    async function loadBI() {
+      const [bi, reports] = await Promise.all([api('/api/reports/bi'), api('/api/reports/daily')]);
+      const f = bi.funnel;
+      const ai = bi.ai_metrics;
+      const cards = [
+        ['Total Leads', f.total_leads, 'text-white'],
+        ['Conversion Rate', `${f.conversion_rate_pct}%`, 'text-emerald-400'],
+        ['Escalated (Ent)', f.escalated_leads, 'text-amber-400'],
+        ['Avg AI Latency', `${ai.avg_latency_ms} ms`, 'text-blue-400'],
+        ['Fallback Rate', `${ai.fallback_rate_pct}%`, 'text-purple-400'],
+        ['Cost / Interaction', `$${ai.cost_per_interaction_usd}`, 'text-cyan-400'],
+      ];
+      document.getElementById('bi-kpis').innerHTML = cards.map(([lbl, val, col]) => `
+        <div class="glass rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">${lbl}</div>
+          <div class="text-xl font-bold mt-1 ${col}">${val}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('bi-product-demand').innerHTML = `<h3 class="text-sm font-semibold text-white mb-2">Product Demand</h3>` +
+        Object.entries(bi.product_demand).map(([k, v]) => `<div class="flex justify-between text-xs"><span>${k}</span><span class="font-bold text-blue-300">${v} leads</span></div>`).join('');
+
+      document.getElementById('bi-objections').innerHTML = `<h3 class="text-sm font-semibold text-white mb-2">Top Objections</h3>` +
+        (Object.entries(bi.top_objections).map(([k, v]) => `<div class="flex justify-between text-xs gap-2"><span class="truncate">${k}</span><span class="font-bold text-amber-300">${v}</span></div>`).join('') || '<p class="text-xs text-slate-500">None logged</p>');
+
+      document.getElementById('bi-recommendations').innerHTML = `<h3 class="text-sm font-semibold text-white mb-2">Actionable Management Insights</h3>` +
+        bi.recommendations.map(r => `<div class="text-xs p-2 rounded bg-slate-900 border border-slate-800 text-slate-300">${escapeHtml(r)}</div>`).join('');
+
+      if (reports.length) {
+        document.getElementById('daily-report-preview').textContent = reports[0].summary_markdown;
+      }
+    }
+
+    async function generateDailyReport() {
+      const rep = await api('/api/reports/daily/generate', { method: 'POST' });
+      document.getElementById('daily-report-preview').textContent = rep.summary_markdown;
+      await loadBI();
+    }
+
+    async function loadEvalsAndBenchmarks() {
+      const [runs, bench] = await Promise.all([api('/api/evals'), api('/api/benchmarks')]);
+      if (runs.length) renderEvalResult(runs[0]);
+      renderBenchmarks(bench);
+    }
+
+    async function runEvals() {
+      const res = await api('/api/evals/run', { method: 'POST' });
+      renderEvalResult({
+        overall_score: res.overall_score_pct,
+        hallucination_rate: res.hallucination_rate_pct,
+        pass_count: res.pass_count,
+        total_cases: res.total_cases,
+        results: res.results,
+      });
+    }
+
+    function renderEvalResult(r) {
+      document.getElementById('eval-summary').innerHTML = `
+        <div class="glass rounded-xl p-3.5"><div class="text-xs text-slate-400">Overall Eval Pass</div><div class="text-2xl font-bold text-emerald-400">${r.overall_score}%</div></div>
+        <div class="glass rounded-xl p-3.5"><div class="text-xs text-slate-400">Hallucination Rate</div><div class="text-2xl font-bold text-blue-400">${r.hallucination_rate}%</div></div>
+        <div class="glass rounded-xl p-3.5"><div class="text-xs text-slate-400">Cases Passed</div><div class="text-2xl font-bold text-white">${r.pass_count} / ${r.total_cases}</div></div>
+        <div class="glass rounded-xl p-3.5"><div class="text-xs text-slate-400">Guardrail Compliance</div><div class="text-2xl font-bold text-emerald-300">Active</div></div>
+      `;
+      document.getElementById('eval-table-wrap').innerHTML = `
+        <h3 class="text-sm font-semibold text-white mb-3">Latest Evaluation Breakdown</h3>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr><th class="py-2">Scenario</th><th>Pass</th><th>Hallucination</th><th>Model</th><th>Latency</th><th>Preview</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            ${r.results.map(c => `
+              <tr>
+                <td class="py-2 pr-3 font-medium text-white">${c.name}</td>
+                <td class="py-2 pr-3">${c.passed ? '<span class="text-emerald-400 font-bold">PASS</span>' : '<span class="text-rose-400 font-bold">FAIL</span>'}</td>
+                <td class="py-2 pr-3">${c.hallucination_detected ? 'YES' : '0%'}</td>
+                <td class="py-2 pr-3 font-mono">${c.model_used}${c.fallback_triggered ? ' (failover)' : ''}</td>
+                <td class="py-2 pr-3">${c.latency_ms} ms</td>
+                <td class="py-2 text-slate-400 max-w-md truncate">${escapeHtml(c.reply_preview)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function runBenchmarks() {
+      const bench = await api('/api/benchmarks');
+      renderBenchmarks(bench);
+    }
+
+    function renderBenchmarks(b) {
+      document.getElementById('benchmark-wrap').innerHTML = `
+        <h3 class="text-sm font-semibold text-white mb-2">Model Selection, Trade-Offs & Latency Benchmarks</h3>
+        <p class="text-xs text-slate-400 mb-3">RAG Retriever: <b>${b.rag_avg_latency_ms} ms/query</b> • Lead Scorer: <b>${b.lead_scorer_avg_latency_ms} ms/lead</b> • Live Probe: <b>${b.live_llm_probe.model_used}</b> (${b.live_llm_probe.latency_ms} ms)</p>
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr><th class="py-2">Component Role</th><th>Selected</th><th>Alternatives</th><th>Status</th><th>Cost / 1M Tok</th><th>Trade-offs</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            ${b.models_matrix.map(m => `
+              <tr>
+                <td class="py-2 pr-3 font-medium text-white">${m.role}</td>
+                <td class="py-2 pr-3 text-blue-300">${m.selected}</td>
+                <td class="py-2 pr-3 text-slate-400">${m.alternatives}</td>
+                <td class="py-2 pr-3">${m.status}</td>
+                <td class="py-2 pr-3">${m.cost_per_1m_tokens}</td>
+                <td class="py-2 text-slate-300">${m.trade_offs}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    // Initialize on load
+    (async () => {
+      await loadHealth();
+      await loadLeads();
+      await selectLead('lead_d2c_ananya');
+    })();
+  </script>
+</body>
+</html>
